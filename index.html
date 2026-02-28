@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Разбор биологической задачи — умные подсказки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e0f2fe 0, #f8fafc 55%, #f1f5f9 100%);
+      color: #0f172a;
+    }
+    header {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: rgba(255,255,255,0.96);
+      border-radius: 14px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.12);
+      backdrop-filter: blur(6px);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #0f766e;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      margin-top: 8px;
+      margin-bottom: 3px;
+      color: #475569;
+    }
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      font-size: 0.86rem;
+      resize: vertical;
+      min-height: 60px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s, transform 0.08s;
+      background: #f9fafb;
+    }
+    textarea:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 6px 9px;
+      font-size: 0.86rem;
+      background: #f9fafb;
+      outline: none;
+      margin-top: 2px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    select:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
+      background: #ffffff;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(15,23,42,0.18);
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s, opacity 0.15s;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    button.secondary {
+      background: #0f766e;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(15,23,42,0.25);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 3px 8px rgba(15,23,42,0.2);
+    }
+    .task-box {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px dashed #d1d5db;
+      font-size: 0.86rem;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .small-hint {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .analysis-box {
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      margin-top: 6px;
+      border: 1px solid #bfdbfe;
+      white-space: pre-wrap;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.74rem;
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+    .step-number {
+      font-weight: 600;
+      color: #0f766e;
+    }
+    .profile-label {
+      font-size: 0.78rem;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+    }
+    .step-text {
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+      white-space: pre-wrap;
+    }
+    .step-notes {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 4px;
+      white-space: pre-wrap;
+    }
+    .buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .progress-track {
+      margin-top: 8px;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg,#22c55e,#a3e635);
+      transition: width 0.25s;
+    }
+    .progress-text {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-top: 3px;
+    }
+    ul.option-list {
+      padding-left: 18px;
+      margin: 2px 0;
+    }
+    ul.option-list li {
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+    @media (max-width: 720px) {
+      header h1 { font-size: 1.1rem; }
+      main { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Разбор биологической задачи</h1>
+  <p>Вставь задачу — и получи подсказки по теме, как от учителя</p>
+</header>
+
+<main>
+  <!-- Ввод задачи -->
+  <section class="card">
+    <h2>1. Вставь или напиши задачу</h2>
+    <label for="taskInput">Текст задачи:</label>
+    <textarea id="taskInput" placeholder="Вставь сюда биологическую задачу полностью..."></textarea>
+    <div class="small-hint">
+      Подойдут задачи про растения, генетику, органы и системы человека, рецепторы и др.
+    </div>
+    <button id="startBtn">Проанализировать задачу</button>
+
+    <label for="topicSelect" style="margin-top:10px;">Определённая тема (можно изменить):</label>
+    <select id="topicSelect">
+      <option value="auto">Автовыбор по тексту</option>
+      <option value="genetics">Генетика и родословные</option>
+      <option value="plants">Растения и условия среды</option>
+      <option value="physiology">Органы и системы человека</option>
+      <option value="receptors">Рецепторы и нервная система</option>
+      <option value="general">Общий биологический алгоритм</option>
+    </select>
+
+    <div class="analysis-box" id="analysisBox">
+      После анализа здесь появятся: тема задачи, ключевые слова и найденные варианты ответов (1), 2), 3)...
+    </div>
+  </section>
+
+  <!-- Подсказки -->
+  <section class="card">
+    <h2>2. Задача и пошаговые подсказки</h2>
+
+    <label>Твоя задача:</label>
+    <div class="task-box" id="taskView">
+      Сначала вставь задачу и нажми «Проанализировать задачу».
+    </div>
+
+    <div class="step-header" style="margin-top:10px;">
+      <div class="step-number">Шаг <span id="stepNumber">0</span> из <span id="stepTotal">0</span></div>
+      <div class="profile-label" id="profileLabel" style="display:none;"></div>
+    </div>
+
+    <div class="step-text" id="stepText">
+      После старта здесь появятся конкретные подсказки именно под эту тему.
+    </div>
+    <div class="step-notes" id="stepNotes"></div>
+
+    <label for="stepAnswer">Мои записи на этом шаге:</label>
+    <textarea id="stepAnswer" placeholder="Выполняй то, что просит подсказка, и записывай сюда свои действия: ключевые слова, генотипы, правильные пункты и т.п."></textarea>
+
+    <div class="buttons-row">
+      <button id="prevStepBtn" class="secondary" disabled>Назад</button>
+      <button id="nextStepBtn" disabled>Следующий шаг</button>
+      <button id="restartBtn" class="secondary" disabled>Начать заново</button>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">Прогресс: 0%</div>
+  </section>
+
+  <!-- Итог -->
+  <section class="card">
+    <h2>3. Итоговый ответ и самооценка</h2>
+    <label for="finalAnswer">Мой окончательный ответ:</label>
+    <textarea id="finalAnswer" placeholder="Запиши здесь готовый ответ на задачу."></textarea>
+
+    <label for="reflection">Как тебе помогли подсказки по шагам?</label>
+    <textarea id="reflection" placeholder="Например: «На шаге 3 я нашёл лишние варианты, на шаге 5 смог объяснить ответ по теории»"></textarea>
+  </section>
+</main>
+
+<script>
+  // --- ПРОФИЛИ ТЕМ С ПОДСКАЗКАМИ ---
+
+  const TOPIC_PROFILES = {
+    genetics: {
+      id: 'genetics',
+      label: 'Генетика и родословные',
+      keywords: ['ген', 'аллел', 'генотип', 'фенотип', 'скрещив', 'гомозиг', 'гетерозиг', 'гибрид', 'доминир', 'рецессив', 'f1', 'f2', 'родослов'],
+      steps: [
+        (a) => ({
+          text: '1️⃣ Определи, какой признак(и) здесь наследуется.\n' +
+                'Сейчас тебе не нужно решать. Просто выпиши словами, о каком признаке идёт речь (например, цвет глаз, группа крови, наличие болезни).',
+          notes: 'Подсказка от меня: в задаче я вижу такие генетические слова: ' +
+                 (a.keywords.length ? a.keywords.join(', ') : 'специфических генетических терминов я не нашёл — прочитай условие ещё раз и найди описания признаков.')
+        }),
+        (a) => ({
+          text: '2️⃣ Придумай буквенные обозначения для аллелей.\n' +
+                'Обозначь доминантный признак заглавной буквой (A), рецессивный — строчной (a). Если признаков два, используй A/a и B/b.',
+          notes: 'Запиши в поле ниже в таком виде:\nA — (какой признак?)\na — (какой признак?)\nЕсли есть второй признак, допиши B и b.'
+        }),
+        (a) => ({
+          text: '3️⃣ Определи генотипы родителей по тексту задачи.\n' +
+                'Посмотри, кто из них проявляет доминантный/рецессивный признак. По фразам типа «всё потомство одинаковое» реши, гомозигота это или гетерозигота.',
+          notes: 'Запиши пример: Родитель 1: AA или Aa? Родитель 2: aa или Aa? Обязательно обоснуй, почему ты так решил, ссылаясь на текст задачи.'
+        }),
+        (a) => ({
+          text: '4️⃣ Выпиши гаметы и составь таблицу скрещивания (решётку Пеннета).',
+          notes: 'Для каждого родителя отдельно запиши все возможные гаметы.\nНапример: если Aa, то гаметы: A и a.\nЕсли AaBb, то гаметы: AB, Ab, aB, ab.\nПосле этого в тетради набросай таблицу и заполни генотипы потомков в клетках.'
+        }),
+        (a) => ({
+          text: '5️⃣ Посчитай соотношение генотипов и фенотипов у потомков.',
+          notes: 'Определи, сколько клеток с каждым генотипом. Переведи это в фенотипы (какой признак будет у особи) и запиши соотношение, например 3:1 или 1:1:2 и т.д.'
+        }),
+        (a) => ({
+          text: '6️⃣ Сравни свои результаты с вопросом задачи и сформулируй ответ.',
+          notes: 'Если в условии нужно указать вероятность («какова вероятность рождения больного ребёнка?»), переведи своё соотношение в долю или процент.\n' +
+                 'Если нужно выбрать варианты 1), 2), 3)…, посмотри на свои расчёты и выпиши, какие пункты совпадают с ними.'
+        }),
+        (a) => ({
+          text: '7️⃣ Запиши окончательный ответ аккуратно, как в ключах.',
+          notes: 'Напиши полный ответ: либо перечисли номера подходящих пунктов, либо сформулируй предложение, например:\n«Вероятность рождения ребёнка с рецессивной болезнью составляет 25%» или «Верны пункты 2 и 4».'
+        })
+      ]
+    },
+
+    plants: {
+      id: 'plants',
+      label: 'Растения и условия среды',
+      keywords: ['растени', 'цветен', 'лист', 'корн', 'побег', 'фотосинтез', 'свет', 'освещен', 'темн', 'температур', 'почв', 'полив', 'влажн', 'тропичес', 'комнатн', 'окно', 'горшок'],
+      steps: [
+        (a) => ({
+          text: '1️⃣ Найди в задаче все условия, которые касаются среды для растения.\n' +
+                'Тебе нужны слова про свет, тьму, окно, температуру, полив, почву.',
+          notes: 'Я посмотрел текст и нашёл такие фрагменты:\n' +
+                 (a.options.length
+                   ? '— Варианты ответа:\n' + formatOptions(a.options)
+                   : 'Внутри текста нет явного списка 1), 2), 3)… Пролистай условие глазами и найди описания освещения, температуры, полива.')
+        }),
+        (a) => ({
+          text: '2️⃣ Для каждого условия подпиши: оно помогает или мешает цветению тропического растения.',
+          notes: 'Вспомни, что тропическим растениям обычно нужно:\n• много естественного рассеянного света,\n• тепло, но без перегрева и сквозняков,\n• достаточно влаги, но без болота в горшке.\n' +
+                 'В поле ниже сделай две колонки:\n«+ помогает цветению» и «– мешает цветению» и разнеси туда все условия из задачи.'
+        }),
+        (a) => ({
+          text: '3️⃣ Отдельно обрати внимание на условия с темнотой и слишком близкой лампой.',
+          notes: 'Если в вариантах есть что-то вроде «иногда выносить в тёмную кладовку», «накрывать коробкой или пакетом», «освещать с максимально близкого расстояния», запиши их в колонку «– мешает цветению» — это стресс для растения.\n' +
+                 'Если таких фраз нет, придумай сам примеры плохих условий и сравни со своей задачей.'
+        }),
+        (a) => ({
+          text: '4️⃣ Выдели условия, где растение получает много естественного света, но не перегревается.',
+          notes: 'Запиши в поле ниже фразы, которые говорят о нормальных условиях: «окно», «естественный свет», «дневной свет», «светлое место» и т.п.\n' +
+                 'Эти варианты чаще всего и будут правильными ответами.'
+        }),
+        (a) => ({
+          text: '5️⃣ Если в задаче есть список вариантов 1), 2), 3)… — сравни каждый пункт со своим списком «+» и «–».',
+          notes: a.options.length
+            ? 'Сейчас пройдись по вариантам:\n' + formatOptions(a.options) +
+              '\nДля каждого из них рядом в тетради поставь «+» (помогает цветению) или «–» (мешает).'
+            : 'Если вариантов с цифрами нет, представь, какие действия ты бы рекомендовал цветоводу, и запиши их. Опирайся на свой список «+» и «–».'
+        }),
+        (a) => ({
+          text: '6️⃣ Вычеркни все варианты, которые создают растению условия стресса.',
+          notes: 'К стрессу относятся: длительная темнота, сильная тень, накрывание непрозрачным пакетом, очень близкая лампа, холодный сквозняк.\n' +
+                 'В ответе должны остаться только действия, которые увеличивают долю естественного света и не перегревают растение.'
+        }),
+        (a) => ({
+          text: '7️⃣ Запиши итоговый ответ, опираясь на свою таблицу «+» и «–».',
+          notes: 'Сформулируй фразу, например:\n«Чтобы тропическое комнатное растение зацвело, его нужно дольше освещать естественным светом и поставить ближе к окну (верны пункты 2 и 4)».\n' +
+                 'Обязательно укажи номера правильных вариантов, если это задача с выбором.'
+        })
+      ]
+    },
+
+    physiology: {
+      id: 'physiology',
+      label: 'Органы и системы человека',
+      keywords: ['сердц', 'легк', 'кров', 'давлен', 'мозг', 'нерв', 'рефлекс', 'гормон', 'желез', 'печен', 'почек', 'почка', 'желуд', 'кишеч', 'дыхани', 'пульс', 'импульс', 'мышц'],
+      steps: [
+        (a) => ({
+          text: '1️⃣ Определи, о какой системе органов идёт речь в задаче.',
+          notes: 'Посмотри на текст. Я увидел такие слова по физиологии: ' +
+                 (a.keywords.length ? a.keywords.join(', ') : 'явных названий органов я не нашёл — прочитай ещё раз и выпиши слова «сердце», «лёгкие», «нервы», «железы» и т.п.') +
+                 '\nВ поле ниже напиши: «Это задача про ... систему».'
+        }),
+        (a) => ({
+          text: '2️⃣ Выпиши, что изменилось в состоянии человека.',
+          notes: 'Из текста найди ситуации: «перед стартом», «после обеда», «испугался», «во сне», «после нагрузки» и т.д.\nЗапиши каждую ситуацию отдельной строкой.'
+        }),
+        (a) => ({
+          text: '3️⃣ Для каждой ситуации предположи, как изменятся пульс, дыхание, тонус сосудов, выделение гормонов.',
+          notes: 'Для каждой строки со «ситуацией» сделай стрелки:\n«перед стартом → ?пульс ?дыхание ?потоотделение»\n«после обеда → ?пульс ?работа желудка»\nЗапиши свои догадки, используя слова «увеличится», «уменьшится», «усилится», «замедлится».'
+        }),
+        (a) => ({
+          text: '4️⃣ Сопоставь свои стрелки с вариантами ответа задачи.',
+          notes: a.options.length
+            ? 'Пройди по вариантам:\n' + formatOptions(a.options) +
+              '\nУ каждого варианта подумай: соответствует ли он твоим стрелкам? Если нет — вычеркни его у себя в тетради.'
+            : 'Если в задаче нет списка 1), 2), 3)… — сформулируй словами, что произойдёт с организмом в каждой ситуации, используя свои стрелки.'
+        }),
+        (a) => ({
+          text: '5️⃣ Оставь только варианты, которые логично связаны с действием симпатической или парасимпатической нервной системы.',
+          notes: 'Помни:\n• Симпатическая система подготавливает к активности: ↑пульс, ↑дыхание, ↑давление.\n• Парасимпатическая — к отдыху и перевариванию: ↓пульс, спокойное дыхание, активная работа ЖКТ.\nСверь с этим свои выводы.'
+        }),
+        (a) => ({
+          text: '6️⃣ Запиши итоговый ответ с объяснением.',
+          notes: 'Например: «Перед стартом активируется симпатическая нервная система, поэтому учащается пульс и дыхание, повышается потоотделение. Во сне доминирует парасимпатическая система, поэтому пульс и дыхание замедляются».\nЕсли есть варианты 1–4, укажи номера и короткое объяснение.'
+        })
+      ]
+    },
+
+    receptors: {
+      id: 'receptors',
+      label: 'Рецепторы и нервная система',
+      keywords: ['рецептор', 'терморецеп', 'механорецеп', 'ноцицеп', 'боль', 'температур', 'кожа', 'ощущен', 'раздражител', 'нервн', 'импульс'],
+      steps: [
+        (a) => ({
+          text: '1️⃣ Определи, какие рецепторы участвуют в задаче: термо-, механо-, ноцицепторы и т.п.',
+          notes: 'Посмотри на ситуации в задаче (например, «держишь горячую кружку», «уколол палец»).\nВ поле ниже напротив каждой ситуации подпиши тип рецептора: терморецептор, механорецептор, ноцицептор.'
+        }),
+        (a) => ({
+          text: '2️⃣ Выпиши путь нервного импульса: рецептор → чувствительный нейрон → ЦНС → двигательный нейрон → рабочий орган.',
+          notes: 'Сделай общую схему рефлекторной дуги для любой одной ситуации из задачи. Запиши стрелками, какие структуры участвуют.'
+        }),
+        (a) => ({
+          text: '3️⃣ Для каждой ситуации определи, где именно расположен рецептор.',
+          notes: 'Например: терморецепторы — в коже, слизистых; ноцицепторы — в коже, мышцах и т.д.\nПод каждой ситуацией укажи: «рецептор в ... (коже пальца, коже ладони, слизистой носа и т.п.)».'
+        }),
+        (a) => ({
+          text: '4️⃣ Сравни свои записи с вопросом задачи и сформулируй ответ.',
+          notes: a.options.length
+            ? 'Если нужно выбрать варианты 1), 2), 3)… — укажи, какие пункты соответствуют верному типу рецептора и правильному пути импульса.\n' + 
+              'Используй свои пометки по каждому пункту.'
+            : 'Если задача открытого типа — из своих записей составь ответ: какие рецепторы, где расположены, и как идёт нервный импульс.'
+        })
+      ]
+    },
+
+    general: {
+      id: 'general',
+      label: 'Общий биологический алгоритм',
+      keywords: [],
+      steps: [
+        (a) => ({
+          text: '1️⃣ Одной фразой опиши, про что твоя задача.',
+          notes: 'Напиши: «Эта задача про ...» (например, про строение клетки, обмен веществ, пищевую цепь, экологию и т.д.).'
+        }),
+        (a) => ({
+          text: '2️⃣ Выпиши все факты и данные, которые уже известны («дано»).',
+          notes: 'Тебе нужны конкретные факты из текста: условия опыта, наблюдения, числа, указанные органы/организмы. Просто перенеси их сюда без анализа.'
+        }),
+        (a) => ({
+          text: '3️⃣ Сформулируй вопрос задачи своими словами.',
+          notes: 'Начни с: «Нужно объяснить/выбрать/найти ...» и допиши, что именно хотят узнать.\nЭто поможет не потеряться в лишнем тексте.'
+        }),
+        (a) => ({
+          text: '4️⃣ Вспомни нужную теорию по этой теме.',
+          notes: 'Запиши определения, законы, формулы, схемы, которые относятся к твоей задаче. Например, «фотосинтез», «цепь питания», «закон сохранения энергии», «структура клетки» и т.п.'
+        }),
+        (a) => ({
+          text: '5️⃣ Свяжи «дано» и теорию в причинно-следственные цепочки.',
+          notes: 'Например: «если свет ↓, то фотосинтез ↓, значит рост замедлится», «если нарушен клапан, то кровь течёт обратно». Запиши несколько таких связок.'
+        }),
+        (a) => ({
+          text: '6️⃣ На основе этих связок сделай вывод или выбери правильные варианты.',
+          notes: a.options.length
+            ? 'Посмотри на варианты:\n' + formatOptions(a.options) +
+              '\nСверь каждый вариант с твоими причинно-следственными цепочками. Оставь только те, которые не противоречат биологии.'
+            : 'Сформулируй краткий вывод своими словами на основе записанных причинно-следственных цепочек.'
+        }),
+        (a) => ({
+          text: '7️⃣ Перепиши окончательный ответ аккуратно, с терминами.',
+          notes: 'Проверь, чтобы ответ точно отвечал на вопрос задачи и использовал нужные биологические термины, а не только «увеличится/уменьшится».'
+        })
+      ]
+    }
+  };
+
+  // --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+
+  function detectTopic(text) {
+    const lower = text.toLowerCase();
+    let bestId = 'general';
+    let bestScore = 0;
+
+    for (const [id, profile] of Object.entries(TOPIC_PROFILES)) {
+      if (!profile.keywords || profile.keywords.length === 0) continue;
+      let score = 0;
+      profile.keywords.forEach(k => {
+        if (lower.includes(k)) score++;
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestId = id;
+      }
+    }
+    return bestId;
+  }
+
+  function extractKeywords(text, profile) {
+    const lower = text.toLowerCase();
+    const result = [];
+    if (!profile.keywords || profile.keywords.length === 0) return result;
+    profile.keywords.forEach(k => {
+      if (lower.includes(k)) result.push(k);
+    });
+    return result;
+  }
+
+  function extractOptions(text) {
+    const options = [];
+    const regex = /(\d+)\)\s*([^\n]+)/g;
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      const num = match[1];
+      const line = match[2].trim();
+      if (line) {
+        options.push({ num, text: line });
+      }
+    }
+    // если ничего не нашли, пробуем по строкам вида "1. ..."
+    if (options.length === 0) {
+      const lines = text.split(/\n+/);
+      lines.forEach(line => {
+        const m = line.match(/^\s*(\d+)[\).\s]+(.+)$/);
+        if (m) {
+          options.push({ num: m[1], text: m[2].trim() });
+        }
+      });
+    }
+    return options;
+  }
+
+  function formatOptions(options) {
+    if (!options.length) return '';
+    return options.map(o => `${o.num}) ${o.text}`).join('\n');
+  }
+
+  // --- ЭЛЕМЕНТЫ DOM ---
+
+  const taskInput    = document.getElementById('taskInput');
+  const startBtn     = document.getElementById('startBtn');
+  const topicSelect  = document.getElementById('topicSelect');
+  const analysisBox  = document.getElementById('analysisBox');
+
+  const taskView     = document.getElementById('taskView');
+  const profileLabel = document.getElementById('profileLabel');
+
+  const stepNumber   = document.getElementById('stepNumber');
+  const stepTotal    = document.getElementById('stepTotal');
+  const stepText     = document.getElementById('stepText');
+  const stepNotes    = document.getElementById('stepNotes');
+  const stepAnswer   = document.getElementById('stepAnswer');
+
+  const prevStepBtn  = document.getElementById('prevStepBtn');
+  const nextStepBtn  = document.getElementById('nextStepBtn');
+  const restartBtn   = document.getElementById('restartBtn');
+
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+
+  // --- ТЕКУЩЕЕ СОСТОЯНИЕ ---
+
+  let currentProfile = null;
+  let currentSteps   = [];
+  let currentStepIdx = 0;
+  let currentAnalysis = {
+    text: '',
+    topicId: 'general',
+    keywords: [],
+    options: []
+  };
+
+  // --- ОБНОВЛЕНИЕ ШАГА ---
+
+  function updateStep() {
+    const total = currentSteps.length;
+    if (total === 0) {
+      stepNumber.textContent = '0';
+      stepTotal.textContent  = '0';
+      stepText.textContent   = 'После старта здесь появятся конкретные подсказки.';
+      stepNotes.textContent  = '';
+      progressFill.style.width = '0%';
+      progressText.textContent = 'Прогресс: 0%';
+      prevStepBtn.disabled = true;
+      nextStepBtn.disabled = true;
+      restartBtn.disabled  = true;
+      return;
+    }
+
+    if (currentStepIdx < 0) currentStepIdx = 0;
+    if (currentStepIdx >= total) currentStepIdx = total - 1;
+
+    const stepObj = currentSteps[currentStepIdx](currentAnalysis);
+    stepNumber.textContent = currentStepIdx + 1;
+    stepTotal.textContent  = total;
+    stepText.textContent   = stepObj.text;
+    stepNotes.textContent  = stepObj.notes || '';
+
+    prevStepBtn.disabled = currentStepIdx === 0;
+    nextStepBtn.disabled = currentStepIdx === total - 1;
+    restartBtn.disabled  = false;
+
+    const percent = Math.round(((currentStepIdx + 1) / total) * 100);
+    progressFill.style.width = percent + '%';
+    progressText.textContent = 'Прогресс: ' + percent + '%';
+  }
+
+  // --- АНАЛИЗ ЗАДАЧИ ---
+
+  function runAnalysis() {
+    const text = taskInput.value.trim();
+    if (!text) {
+      alert('Сначала вставь или напиши текст задачи.');
+      return;
+    }
+    taskView.textContent = text;
+    currentAnalysis.text = text;
+
+    let topicId = topicSelect.value;
+    if (topicId === 'auto') {
+      topicId = detectTopic(text);
+    }
+
+    // если выбрали профиль "рецепторы", а он ещё не выбран автоматически, всё равно берём его
+    if (!TOPIC_PROFILES[topicId]) {
+      topicId = 'general';
+    }
+
+    currentProfile = TOPIC_PROFILES[topicId];
+    currentAnalysis.topicId  = topicId;
+    currentAnalysis.keywords = extractKeywords(text, currentProfile);
+    currentAnalysis.options  = extractOptions(text);
+
+    // Обновляем селект (если был авто)
+    if (topicSelect.value === 'auto') {
+      topicSelect.value = topicId;
+    }
+
+    // Показываем сводку анализа
+    let summary = '';
+    summary += 'Тема задачи: ' + currentProfile.label + '\n\n';
+    summary += 'Найденные ключевые слова по этой теме:\n';
+    summary += currentAnalysis.keywords.length
+      ? '— ' + currentAnalysis.keywords.join(', ') + '\n\n'
+      : '— специальных терминов по этой теме я не выделил. Попробуй сам подчеркнуть важные слова.\n\n';
+
+    if (currentAnalysis.options.length) {
+      summary += 'Найден список вариантов (1), 2), 3)…:\n' + formatOptions(currentAnalysis.options);
+    } else {
+      summary += 'Я не нашёл явного списка вариантов 1), 2), 3)… Если он есть, убедись, что цифры записаны как «1)», «2)» или «1.» в начале строки.';
+    }
+
+    analysisBox.textContent = summary;
+
+    // Профиль и шаги
+    profileLabel.style.display = 'inline-block';
+    profileLabel.textContent   = currentProfile.label;
+    currentSteps   = currentProfile.steps;
+    currentStepIdx = 0;
+    stepAnswer.value = '';
+
+    updateStep();
+  }
+
+  // --- СЛУШАТЕЛИ ---
+
+  startBtn.addEventListener('click', runAnalysis);
+
+  topicSelect.addEventListener('change', () => {
+    // при смене темы перезапускаем анализ, но не трогаем текст
+    if (!currentAnalysis.text.trim() && !taskInput.value.trim()) return;
+    if (!taskInput.value.trim()) {
+      taskInput.value = currentAnalysis.text;
+    }
+    runAnalysis();
+  });
+
+  prevStepBtn.addEventListener('click', () => {
+    if (currentStepIdx > 0) {
+      currentStepIdx--;
+      stepAnswer.value = '';
+      updateStep();
+    }
+  });
+
+  nextStepBtn.addEventListener('click', () => {
+    if (currentStepIdx < currentSteps.length - 1) {
+      currentStepIdx++;
+      stepAnswer.value = '';
+      updateStep();
+    }
+  });
+
+  restartBtn.addEventListener('click', () => {
+    if (!currentSteps.length) return;
+    currentStepIdx = 0;
+    stepAnswer.value = '';
+    updateStep();
+  });
+
+  // стартовые значения
+  stepTotal.textContent = '0';
+</script>
+</body>
+</html>
